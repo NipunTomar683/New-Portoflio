@@ -1,4 +1,5 @@
 const root = document.documentElement;
+const pageLoader = document.querySelector(".page-loader");
 const themeToggle = document.querySelector("#theme-toggle");
 const menuToggle = document.querySelector(".menu-toggle");
 const nav = document.querySelector(".nav");
@@ -7,6 +8,34 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const savedTheme = localStorage.getItem("nt-theme");
 const initialTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
 root.setAttribute("data-theme", initialTheme);
+
+if (!reduceMotion.matches && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const loaderScene = pageLoader.querySelector(".loader-scene");
+
+  pageLoader.addEventListener("pointermove", (event) => {
+    const bounds = pageLoader.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    pageLoader.style.setProperty("--pointer-x", `${x * 100}%`);
+    pageLoader.style.setProperty("--pointer-y", `${y * 100}%`);
+    loaderScene.style.setProperty("--tilt-x", `${(x - 0.5) * 12}deg`);
+    loaderScene.style.setProperty("--tilt-y", `${(0.5 - y) * 12}deg`);
+  });
+
+  pageLoader.addEventListener("pointerleave", () => {
+    pageLoader.style.removeProperty("--pointer-x");
+    pageLoader.style.removeProperty("--pointer-y");
+    loaderScene.style.removeProperty("--tilt-x");
+    loaderScene.style.removeProperty("--tilt-y");
+  });
+}
+
+window.addEventListener("load", () => {
+  window.setTimeout(() => {
+    pageLoader.classList.add("is-hidden");
+    window.setTimeout(() => pageLoader.remove(), 500);
+  }, 2000);
+});
 
 themeToggle.addEventListener("click", () => {
   const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -134,7 +163,7 @@ if (!reduceMotion.matches) {
         context.beginPath();
         context.moveTo(particle.x, particle.y);
         context.lineTo(pointer.x, pointer.y);
-        context.strokeStyle = `rgba(120,189,181,${(1 - distance / 150) * 0.13})`;
+        context.strokeStyle = `rgba(82,212,200,${(1 - distance / 150) * 0.13})`;
         context.stroke();
       }
 
@@ -145,7 +174,7 @@ if (!reduceMotion.matches) {
           context.beginPath();
           context.moveTo(particle.x, particle.y);
           context.lineTo(other.x, other.y);
-          context.strokeStyle = `rgba(120,189,181,${(1 - separation / 105) * 0.11})`;
+          context.strokeStyle = `rgba(82,212,200,${(1 - separation / 105) * 0.11})`;
           context.stroke();
         }
       }
